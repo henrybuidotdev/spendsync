@@ -7,6 +7,8 @@ x-app: &app
     APP_DEBUG: "false"
     APP_KEY: ${APP_KEY:?Set APP_KEY (php artisan key:generate --show)}
     APP_URL: ${APP_URL:-${SERVICE_FQDN_WEB:-http://localhost:8080}}
+    DB_CONNECTION: ${DB_CONNECTION:-sqlite}
+    DB_URL: ${DB_URL:-}
     DB_DATABASE: /var/www/html/data/database.sqlite
     DB_QUEUE_RETRY_AFTER: 660
     LOG_CHANNEL: stderr

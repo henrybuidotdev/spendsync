@@ -39,7 +39,7 @@ App sẽ đồng bộ email của 90 ngày gần nhất (đổi bằng `MAIL_SYN
 
 ## Deploy
 
-`docker-compose.yml` chạy ba service từ cùng một image: `web` (cổng 8080, tự chạy migration khi khởi động), `worker` và `scheduler`. Dữ liệu SQLite nằm trong volume `sqlite`. Không cần Redis hay MySQL.
+`docker-compose.yml` chạy ba service từ cùng một image: `web` (cổng 8080, tự chạy migration khi khởi động), `worker` và `scheduler`. Mặc định dữ liệu SQLite nằm trong volume `sqlite`, không cần Redis hay MySQL. Muốn dùng MySQL thì đặt `DB_CONNECTION=mysql` và `DB_URL=mysql://user:pass@host:3306/tên_db`.
 
 1. Đặt biến môi trường: `APP_KEY` (bắt buộc, tạo bằng `php artisan key:generate --show`) và `APP_URL`. Muốn gửi email thật thì đặt thêm `MAIL_MAILER=smtp`, `MAIL_URL` và `MAIL_FROM_ADDRESS`. Biến nào không có trong khối `environment` của `docker-compose.yml` thì phải khai báo ở đó trước.
 2. Chạy `docker compose up -d --build`, rồi cho reverse proxy (HTTPS) trỏ tới cổng 8080 của `web`.
