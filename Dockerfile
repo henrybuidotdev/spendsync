@@ -39,7 +39,5 @@ COPY --chown=www-data:www-data --from=vendor /var/www/html/vendor ./vendor
 COPY --chown=www-data:www-data . .
 COPY --chown=www-data:www-data --from=assets /app/public/build ./public/build
 COPY --chmod=755 docker/60-seed-categories.sh /etc/entrypoint.d/60-seed-categories.sh
-COPY --chmod=755 docker/backup-sqlite.sh /usr/local/bin/backup-sqlite
 
-RUN composer dump-autoload --optimize --no-dev \
-    && mkdir -p data
+RUN composer dump-autoload --optimize --no-dev

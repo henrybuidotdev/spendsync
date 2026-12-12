@@ -39,11 +39,29 @@ App sẽ đồng bộ email của 90 ngày gần nhất (đổi bằng `MAIL_SYN
 
 ## Deploy
 
-`docker-compose.yml` chạy ba service từ cùng một image: `web` (cổng 8080, tự chạy migration khi khởi động), `worker` và `scheduler`. Mặc định dữ liệu SQLite nằm trong volume `sqlite`, không cần Redis hay MySQL. Muốn dùng MySQL thì đặt `DB_CONNECTION=mysql` và `DB_URL=mysql://user:pass@host:3306/tên_db`.
+`docker-compose.yml` gồm bốn service: `mysql`, `web` (cổng 8080, tự chạy migration khi khởi động), `worker` và `scheduler`. Dữ liệu MySQL nằm trong volume `mysql`.
 
-1. Đặt biến môi trường: `APP_KEY` (bắt buộc, tạo bằng `php artisan key:generate --show`) và `APP_URL`. Muốn gửi email thật thì đặt thêm `MAIL_MAILER=smtp`, `MAIL_URL` và `MAIL_FROM_ADDRESS`. Biến nào không có trong khối `environment` của `docker-compose.yml` thì phải khai báo ở đó trước.
+1. Đặt biến môi trường:
+   - `APP_KEY` (bắt buộc): tạo bằng `php artisan key:generate --show`.
+   - `DB_PASSWORD` (bắt buộc): mật khẩu cho user MySQL của app.
+   - `APP_URL`: địa chỉ HTTPS của app.
+   - Muốn gửi email thật thì đặt thêm `MAIL_MAILER=smtp`, `MAIL_URL` và `MAIL_FROM_ADDRESS`.
+
+   Biến nào không có trong khối `environment` của `docker-compose.yml` thì phải khai báo ở đó trước.
 2. Chạy `docker compose up -d --build`, rồi cho reverse proxy (HTTPS) trỏ tới cổng 8080 của `web`.
-3. Sao lưu định kỳ bằng `docker compose exec web backup-sqlite`, và chép file `data/backup.sqlite` ra ngoài server.
+3. Sao lưu định kỳ, rồi chép file ra ngoài server:
+
+   ```bash
+   docker compose exec -T mysql sh -c 'mysqldump --single-transaction --no-tablespaces -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' | gzip > backup.sql.gz
+   ```
+
+   Để khôi phục (hoặc nhập dữ liệu từ server cũ), tạm dừng `web`, `worker`, `scheduler` rồi chạy:
+
+   ```bash
+   gunzip -c backup.sql.gz | docker compose exec -T mysql sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"'
+   ```
+
+MySQL chỉ mở cổng `3307` trên `127.0.0.1` của server (đổi bằng `DB_FORWARD_PORT`), nên muốn mở bằng Sequel Ace hay TablePlus thì kết nối qua SSH tới server, với MySQL host `127.0.0.1`, cổng `3307`.
 
 > **Đừng đổi `APP_KEY`** khi đã có người dùng: mật khẩu Gmail được mã hóa bằng khóa này.
 
