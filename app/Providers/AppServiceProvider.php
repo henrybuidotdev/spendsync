@@ -9,6 +9,7 @@ use App\Parsing\ParserRegistry;
 use App\Support\Demo;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->registerDevCommands();
+
         Event::listen(['eloquent.saving: *', 'eloquent.deleting: *'], function (string $event, array $payload): void {
             $model = $payload[0];
 
@@ -42,5 +45,21 @@ class AppServiceProvider extends ServiceProvider
 
             $event->user->update(['viewing_demo' => false]);
         });
+    }
+
+    private function registerDevCommands(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        DevCommands::artisan('schedule:work', 'scheduler');
+
+        if (config('queue.default') === 'redis') {
+            return;
+        }
+
+        // Horizon swaps the queue worker out of `composer dev`, but it only works on Redis.
+        DevCommands::except('horizon');
     }
 }

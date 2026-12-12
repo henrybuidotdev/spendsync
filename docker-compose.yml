@@ -1,0 +1,56 @@
+# Variables not listed under `environment` never reach the containers: add them here first.
+x-app: &app
+  build: .
+  environment: &env
+    APP_NAME: SpendSync
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_KEY: ${APP_KEY:?Set APP_KEY (php artisan key:generate --show)}
+    APP_URL: ${APP_URL:-${SERVICE_FQDN_WEB:-http://localhost:8080}}
+    DB_DATABASE: /var/www/html/data/database.sqlite
+    DB_QUEUE_RETRY_AFTER: 660
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+    MAIL_MAILER: ${MAIL_MAILER:-log}
+    MAIL_URL: ${MAIL_URL:-}
+    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+    DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo@example.com}
+    HORIZON_ALLOWED_EMAILS: ${HORIZON_ALLOWED_EMAILS:-}
+    SIMPLE_ANALYTICS_ENABLED: ${SIMPLE_ANALYTICS_ENABLED:-false}
+    PHP_OPCACHE_ENABLE: "1"
+  volumes:
+    - sqlite:/var/www/html/data
+    - storage:/var/www/html/storage/app
+
+x-background: &background
+  <<: *app
+  stop_signal: SIGTERM
+  depends_on:
+    web:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *app
+    environment:
+      <<: *env
+      SERVICE_FQDN_WEB_8080: ""
+      AUTORUN_ENABLED: "true"
+
+  worker:
+    <<: *background
+    command: ["php", "/var/www/html/artisan", "queue:work"]
+    healthcheck:
+      test: ["CMD", "healthcheck-queue"]
+      start_period: 10s
+
+  scheduler:
+    <<: *background
+    command: ["php", "/var/www/html/artisan", "schedule:work"]
+    healthcheck:
+      test: ["CMD", "healthcheck-schedule"]
+      start_period: 10s
+
+volumes:
+  sqlite:
+  storage:

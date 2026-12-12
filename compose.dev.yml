@@ -1,0 +1,20 @@
+services:
+  app:
+    build:
+      context: .
+      target: dev
+      args:
+        USER_ID: ${UID:-1000}
+        GROUP_ID: ${GID:-1000}
+    command: sh -c "composer setup && composer dev"
+    ports:
+      - "8000:8000"
+      - "5173:5173"
+    environment:
+      SERVER_HOST: 0.0.0.0
+      LARAVEL_SAIL: "1"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+    volumes:
+      - .:/var/www/html
+      - /var/www/html/node_modules
