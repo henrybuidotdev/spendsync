@@ -4,7 +4,6 @@
         @include('partials.head')
     </head>
     <body class="bg-white font-sans text-slate-900 antialiased">
-        @include('partials.sa')
 
         <div class="mx-auto max-w-lg px-4 pb-8 pt-16 sm:pt-24">
             @php([$brandHead, $brandTail] = array_pad(\Illuminate\Support\Str::ucsplit(config('app.name')), 2, ''))

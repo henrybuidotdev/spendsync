@@ -14,7 +14,6 @@
         @include('partials.head', ['title' => View::yieldContent('title')])
     </head>
     <body class="bg-white font-sans text-slate-900 antialiased">
-        @include('partials.sa')
 
         @php([$brandHead, $brandTail] = array_pad(\Illuminate\Support\Str::ucsplit(config('app.name')), 2, ''))
         <header class="absolute inset-x-0 top-0 mx-auto max-w-lg px-4 pt-6 lg:max-w-5xl lg:px-8">

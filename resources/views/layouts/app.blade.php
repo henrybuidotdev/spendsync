@@ -4,7 +4,6 @@
         @include('partials.head')
     </head>
     <body class="overflow-x-clip bg-white font-sans text-slate-900 antialiased">
-        @include('partials.sa')
 
         <div class="mx-auto min-h-screen max-w-lg bg-white pb-24">
             @if(\App\Support\Demo::isActive() && request()->routeIs('transactions*', 'reports'))

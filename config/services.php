@@ -51,8 +51,4 @@ return [
     'demo' => [
         'email' => env('DEMO_USER_EMAIL', 'demo@example.com'),
     ],
-
-    'simple_analytics' => [
-        'enabled' => (bool) env('SIMPLE_ANALYTICS_ENABLED', false),
-    ],
 ];
