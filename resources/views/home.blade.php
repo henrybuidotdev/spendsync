@@ -48,7 +48,6 @@
         @include('partials.head')
     </head>
     <body class="bg-slate-50 font-sans text-slate-900 antialiased">
-        @include('partials.sa')
 
         <div class="mx-auto max-w-lg px-4 pb-10 pt-6 lg:max-w-5xl lg:px-8">
             <header class="flex items-center justify-between gap-4">

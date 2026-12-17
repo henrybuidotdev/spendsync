@@ -21,7 +21,6 @@ x-app: &app
     MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
     DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo@example.com}
     HORIZON_ALLOWED_EMAILS: ${HORIZON_ALLOWED_EMAILS:-}
-    SIMPLE_ANALYTICS_ENABLED: ${SIMPLE_ANALYTICS_ENABLED:-false}
     PHP_OPCACHE_ENABLE: "1"
   volumes:
     - storage:/var/www/html/storage/app
